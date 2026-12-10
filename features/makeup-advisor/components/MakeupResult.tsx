@@ -401,6 +401,14 @@ const MakeupResult = ({
                     exitCompare();
                     return;
                   }
+                  // Pre-select the image currently on screen
+                  const displayed =
+                    currentViewMode === "previous-result"
+                      ? selectedPreviousResult?.output_url
+                      : currentViewMode === "current-result"
+                        ? currentResultSrc
+                        : "";
+                  setCompareImages(displayed ? [displayed] : []);
                   setCompareMode(true);
                 }}
                 className="absolute bottom-[2vh] left-1/2 -translate-x-1/2 bg-black text-white rounded-full p-2 z-40 w-[100px] h-[100px] max-w-[120px] max-h-[120px] disabled:opacity-50"
