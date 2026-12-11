@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import CompareSelectOverlay from "@/design-system/components/common/compare-select-overlay";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { QRCodeCanvas } from "qrcode.react";
 import { FaQrcode } from "react-icons/fa";
@@ -278,11 +279,9 @@ const MakeupResult = ({
 
   const showCompareSlider = compareMode && compareImages.length === 2;
 
-  const SelectMark = ({ checked }: { checked: boolean }) => (
-    <div className="flex gap-4 text-white text-2xl mt-4 text-center items-center w-full justify-center">
-      <input type="checkbox" checked={checked} readOnly /> Select
-    </div>
-  );
+  // Compare position of a thumbnail (1 / 2), 0 when not picked.
+  const compareOrder = (url: string | null | undefined) =>
+    url ? compareImages.indexOf(url) + 1 : 0;
 
   // Loading state - show spinner while processing
   return (
@@ -508,7 +507,7 @@ const MakeupResult = ({
         </div>
 
         <div className="flex mt-5 gap-4">
-          <div className="box w-[200px] h-[200px] border-black border mt-4">
+          <div className="box relative w-[200px] h-[200px] border-black border mt-4">
             {sessionInputImg !== "" && (
               <>
                 <Image
@@ -526,19 +525,14 @@ const MakeupResult = ({
                       : () => setCurrentViewMode("session-input")
                   }
                 />
-                {compareMode ? (
-                  <SelectMark
-                    checked={compareImages.includes(sessionInputImg ?? "")}
-                  />
-                ) : (
-                  <div className="label text-white text-center text-2xl mt-4">
+                {compareMode && <CompareSelectOverlay order={compareOrder(sessionInputImg ?? "")} />}
+                <div className="label text-white text-center text-2xl mt-4">
                     Original Image
                   </div>
-                )}
               </>
             )}
           </div>
-          <div className="box w-[200px] h-[200px] border-black border mt-4">
+          <div className="box relative w-[200px] h-[200px] border-black border mt-4">
             {inputImage !== "" && (
               <>
                 <Image
@@ -556,13 +550,10 @@ const MakeupResult = ({
                       : handleShowInput
                   }
                 />
-                {compareMode ? (
-                  <SelectMark checked={compareImages.includes(inputImage ?? "")} />
-                ) : (
-                  <div className="label text-white text-center text-2xl mt-4">
+                {compareMode && <CompareSelectOverlay order={compareOrder(inputImage ?? "")} />}
+                <div className="label text-white text-center text-2xl mt-4">
                     Input Image
                   </div>
-                )}
               </>
             )}
           </div>
@@ -632,11 +623,7 @@ const MakeupResult = ({
                               : ""
                           }`}
                         />
-                        {compareMode && (
-                          <SelectMark
-                            checked={compareImages.includes(currentResultSrc)}
-                          />
-                        )}
+                        {compareMode && <CompareSelectOverlay order={compareOrder(currentResultSrc)} />}
                         <div className="label text-white text-center text-2xl mt-4 truncate px-1">
                           {selectedShade
                             ? capitalizeText(selectedShade)
@@ -702,11 +689,7 @@ const MakeupResult = ({
                               );
                           }}
                         />
-                        {compareMode && (
-                          <SelectMark
-                            checked={compareImages.includes(thumbSrc)}
-                          />
-                        )}
+                        {compareMode && <CompareSelectOverlay order={compareOrder(thumbSrc)} />}
                         <div className="label text-white text-center text-2xl mt-4 truncate px-1">
                           {capitalizeText(result.hairstyle_name)}
                         </div>
